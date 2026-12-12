@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Editorial Artwork</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            apple: {
+              pink: '#fa243c',
+              pinkHover: '#ff3b52',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.14); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.25); }
+  </style>
+</head>
+<body class="bg-[#0a0a0c] text-zinc-100 font-sans antialiased min-h-screen flex flex-col selection:bg-apple-pink selection:text-white">
+
+  <!-- Minimalist Sticky Top Search Bar -->
+  <header class="sticky top-0 z-30 bg-[#0a0a0c]/85 backdrop-blur-xl border-b border-white/[0.08]">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-col md:flex-row md:items-center gap-3">
+      <!-- Brand -->
+      <div class="flex items-center justify-between md:justify-start gap-2.5 shrink-0">
+        <div class="flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-apple-pink"></span>
+          <span class="text-sm font-bold tracking-tight text-white">Editorial Artwork</span>
+        </div>
+        <button id="openRawJsonBtn" type="button" title="Paste JSON"
+          class="md:hidden px-2.5 py-1 rounded-lg text-xs text-zinc-400 hover:text-white bg-white/[0.05] border border-white/[0.08]">
+          JSON
+        </button>
+      </div>
+
+      <!-- Compact Inline Search Form -->
+      <form id="searchForm" class="flex-1 flex items-center gap-2">
+        <div class="relative flex-1">
+          <input
+            id="searchTermInput"
+            type="text"
+            value="Heaven knows PinkPantheress"
+            placeholder="Album & artist..."
+            required
+            class="w-full pl-3.5 pr-8 py-2 rounded-xl bg-[#141417] border border-white/[0.09] text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-apple-pink transition"
+          />
+          <button id="clearSearchBtn" type="button" title="Clear"
+            class="absolute inset-y-0 right-0 pr-2.5 flex items-center text-zinc-500 hover:text-zinc-300">
+            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+
+        <select id="storefrontSelect" aria-label="Storefront"
+          class="py-2 px-2.5 rounded-xl bg-[#141417] border border-white/[0.09] text-xs font-mono uppercase text-zinc-200 focus:outline-none focus:border-apple-pink cursor-pointer">
+          <option value="us" selected>US</option>
+          <option value="gb">GB</option>
+          <option value="jp">JP</option>
+          <option value="es">ES</option>
+          <option value="ca">CA</option>
+          <option value="au">AU</option>
+          <option value="de">DE</option>
+          <option value="fr">FR</option>
+          <option value="kr">KR</option>
+          <option value="mx">MX</option>
+          <option value="br">BR</option>
+          <option value="custom">++</option>
+        </select>
+
+        <input
+          id="customStorefrontInput"
+          type="text"
+          maxlength="2"
+          placeholder="IT"
+          class="hidden w-12 py-2 px-2 rounded-xl bg-[#141417] border border-apple-pink text-xs text-center uppercase font-mono text-white focus:outline-none"
+        />
+
+        <button id="searchSubmitBtn" type="submit"
+          class="px-4 py-2 rounded-xl bg-apple-pink hover:bg-apple-pinkHover text-white font-semibold text-xs sm:text-sm transition shrink-0 flex items-center gap-1.5 cursor-pointer">
+          <span id="searchBtnText">Search</span>
+          <svg id="searchSpinner" class="hidden animate-spin w-3.5 h-3.5 text-white" fill="none" viewBox="0 0 24 24">
+            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
+          </svg>
+        </button>
+
+        <button id="openRawJsonBtnDesktop" type="button" title="Paste Raw JSON"
+          class="hidden md:inline-flex px-3 py-2 rounded-xl text-xs font-medium text-zinc-400 hover:text-white bg-[#141417] border border-white/[0.08] transition shrink-0 cursor-pointer">
+          JSON
+        </button>
+      </form>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-5 space-y-5">
+
+    <!-- Minimal Error Banner (Only visible on fetch error) -->
+    <div id="statusBanner" class="hidden rounded-xl px-4 py-3 bg-rose-500/10 border border-rose-500/25 text-xs text-rose-200 flex items-center justify-between gap-3">
+      <span id="statusMessage">Could not reach worker endpoint.</span>
+      <button type="button" onclick="loadSampleFallback()"
+        class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-white font-medium shrink-0 cursor-pointer">
+        Load Sample
+      </button>
+    </div>
+
+    <!-- Compact Horizontal Album Strip -->
+    <div id="albumsStrip" class="flex items-center gap-2.5 overflow-x-auto pb-1">
+      <!-- Populated dynamically -->
+    </div>
+
+    <!-- Gallery Section -->
+    <section id="editorialGallerySection" class="hidden space-y-4">
+
+      <!-- Clean Action Bar -->
+      <div class="flex flex-wrap items-center justify-between gap-3 pb-2 border-b border-white/[0.07]">
+        <div class="min-w-0">
+          <h1 id="selectedAlbumTitle" class="text-base sm:text-lg font-bold text-white truncate">Heaven knows</h1>
+          <p id="selectedAlbumArtist" class="text-xs text-zinc-400 truncate">PinkPantheress</p>
+        </div>
+
+        <div class="flex items-center gap-2 shrink-0">
+          <!-- Resolution Toggle -->
+          <div class="inline-flex rounded-xl bg-[#141417] p-0.5 border border-white/[0.08]">
+            <button type="button" data-res-mode="native"
+              class="res-mode-btn px-2.5 py-1.5 rounded-lg text-xs font-medium bg-white/10 text-white transition cursor-pointer">
+              Native Max
+            </button>
+            <button type="button" data-res-mode="max9999"
+              class="res-mode-btn px-2.5 py-1.5 rounded-lg text-xs font-medium text-zinc-400 hover:text-white transition cursor-pointer">
+              Uncapped (9999px)
+            </button>
+          </div>
+
+          <!-- Download All -->
+          <button id="downloadAllBtn" type="button"
+            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-white text-zinc-950 hover:bg-zinc-200 transition cursor-pointer">
+            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+            </svg>
+            <span>Download All</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Natural-Ratio Artwork Cards Grid -->
+      <div id="artworkCardsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-5 items-start">
+        <!-- Populated dynamically -->
+      </div>
+
+    </section>
+  </main>
+
+  <!-- Minimalist Lightbox Modal -->
+  <div id="lightboxModal" class="fixed inset-0 z-50 hidden bg-black/95 backdrop-blur-xl flex flex-col">
+    <div class="flex items-center justify-between px-4 sm:px-6 py-3.5 border-b border-white/[0.08]">
+      <div class="flex items-center gap-3 min-w-0">
+        <span id="lightboxTitle" class="text-sm font-mono font-semibold text-white truncate">storeFlowcase</span>
+        <span id="lightboxSubtitle" class="text-xs font-mono text-zinc-400 shrink-0">4320×1080</span>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="lightboxCopyUrlBtn" type="button"
+          class="px-3 py-1.5 rounded-lg text-xs font-medium bg-white/10 hover:bg-white/20 text-white transition cursor-pointer">
+          Copy URL
+        </button>
+        <button id="lightboxDownloadBtn" type="button"
+          class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-apple-pink hover:bg-apple-pinkHover text-white transition cursor-pointer">
+          Download
+        </button>
+        <button id="closeLightboxBtn" type="button"
+          class="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-zinc-300 transition cursor-pointer">
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+    </div>
+    <div id="lightboxBackdrop" class="flex-1 overflow-auto p-4 sm:p-8 flex items-center justify-center">
+      <img id="lightboxImage" src="" alt=""
+        class="max-w-full max-h-[85vh] w-auto h-auto block rounded-xl shadow-2xl border border-white/10" />
+    </div>
+  </div>
+
+  <!-- Raw JSON Paste Modal -->
+  <div id="rawJsonModal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="bg-[#141417] border border-white/15 rounded-2xl max-w-xl w-full p-5 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <span class="text-sm font-bold text-white">Paste Catalog JSON</span>
+        <button id="closeRawJsonBtn" type="button" class="text-zinc-400 hover:text-white cursor-pointer">
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <textarea id="rawJsonTextarea" rows="8" placeholder='{"results":{"albums":{"data":[...]}}}'
+        class="w-full rounded-xl bg-[#0a0a0c] border border-white/10 p-3 font-mono text-xs text-zinc-200 focus:outline-none focus:border-apple-pink"></textarea>
+      <div class="flex items-center justify-end gap-2">
+        <button id="cancelRawJsonBtn" type="button" class="px-3 py-1.5 text-xs text-zinc-400 hover:text-white cursor-pointer">
+          Cancel
+        </button>
+        <button id="parseRawJsonBtn" type="button"
+          class="px-4 py-1.5 rounded-xl text-xs font-semibold bg-apple-pink hover:bg-apple-pinkHover text-white cursor-pointer">
+          Extract
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 pointer-events-none opacity-0 translate-y-2 transition-all duration-200">
+    <div class="bg-zinc-900 text-white border border-white/15 px-3.5 py-2 rounded-xl shadow-xl text-xs font-medium">
+      <span id="toastMessage">Copied</span>
+    </div>
+  </div>
+
+  <script>
+    const WORKER_BASE = "https://amphoreus.ejpoacc.workers.dev";
+
+    const SAMPLE_RESPONSE_JSON = {
+      "results": {
+        "albums": {
+          "data": [
+            {
+              "id": "1710637196",
+              "type": "albums",
+              "href": "/v1/catalog/us/albums/1710637196",
+              "attributes": {
+                "artistName": "PinkPantheress",
+                "name": "Heaven knows",
+                "artwork": {
+                  "bgColor": "1a161c",
+                  "height": 4000,
+                  "width": 4000,
+                  "url": "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/05/59/17/0559179a-9f72-3384-2bc0-ebfee2c5c9e3/5054197835070.jpg/{w}x{h}bb.jpg"
+                },
+                "editorialArtwork": {
+                  "storeFlowcase": {
+                    "bgColor": "18161c",
+                    "height": 1080,
+                    "width": 4320,
+                    "url": "https://is1-ssl.mzstatic.com/image/thumb/Features116/v4/c6/8c/4b/c68c4bda-85b1-8d49-aa8f-b76c05b117e3/79c6913f-4a17-4330-8a3d-3c1cd4baab91.png/{w}x{h}bb.jpg"
+                  },
+                  "subscriptionHero": {
+                    "bgColor": "121317",
+                    "height": 1080,
+                    "width": 4320,
+                    "url": "https://is1-ssl.mzstatic.com/image/thumb/Features126/v4/f7/69/57/f7695767-86c8-2c37-166d-d935f7723136/f3faf5d5-e7e1-49c3-a89e-f93942dfaa23.png/{w}x{h}sr.jpg"
+                  },
+                  "superHeroTall": {
+                    "bgColor": "1a161c",
+                    "height": 2240,
+                    "width": 1680,
+                    "url": "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/05/59/17/0559179a-9f72-3384-2bc0-ebfee2c5c9e3/5054197835070.jpg/{w}x{h}SHT.AMTPPS01.jpg?l=en-US"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      }
+    };
+
+    const state = {
+      storefront: "us",
+      albums: [],
+      selectedAlbumIndex: 0,
+      resolutionMode: "native",
+      lightboxAsset: null
+    };
+
+    const els = {
+      searchForm: document.getElementById("searchForm"),
+      searchTermInput: document.getElementById("searchTermInput"),
+      clearSearchBtn: document.getElementById("clearSearchBtn"),
+      storefrontSelect: document.getElementById("storefrontSelect"),
+      customStorefrontInput: document.getElementById("customStorefrontInput"),
+      searchSubmitBtn: document.getElementById("searchSubmitBtn"),
+      searchBtnText: document.getElementById("searchBtnText"),
+      searchSpinner: document.getElementById("searchSpinner"),
+      statusBanner: document.getElementById("statusBanner"),
+      statusMessage: document.getElementById("statusMessage"),
+      albumsStrip: document.getElementById("albumsStrip"),
+      editorialGallerySection: document.getElementById("editorialGallerySection"),
+      selectedAlbumTitle: document.getElementById("selectedAlbumTitle"),
+      selectedAlbumArtist: document.getElementById("selectedAlbumArtist"),
+      downloadAllBtn: document.getElementById("downloadAllBtn"),
+      artworkCardsGrid: document.getElementById("artworkCardsGrid"),
+      lightboxModal: document.getElementById("lightboxModal"),
+      lightboxTitle: document.getElementById("lightboxTitle"),
+      lightboxSubtitle: document.getElementById("lightboxSubtitle"),
+      lightboxImage: document.getElementById("lightboxImage"),
+      lightboxCopyUrlBtn: document.getElementById("lightboxCopyUrlBtn"),
+      lightboxDownloadBtn: document.getElementById("lightboxDownloadBtn"),
+      closeLightboxBtn: document.getElementById("closeLightboxBtn"),
+      lightboxBackdrop: document.getElementById("lightboxBackdrop"),
+      rawJsonModal: document.getElementById("rawJsonModal"),
+      rawJsonTextarea: document.getElementById("rawJsonTextarea"),
+      toast: document.getElementById("toast"),
+      toastMessage: document.getElementById("toastMessage")
+    };
+
+    function getActiveStorefront() {
+      if (els.storefrontSelect.value === "custom") {
+        const custom = els.customStorefrontInput.value.trim().toLowerCase();
+        return custom.length === 2 ? custom : "us";
+      }
+      return els.storefrontSelect.value;
+    }
+
+    function buildSearchUrl(term, storefront) {
+      const encodedTerm = encodeURIComponent(term.trim()).replace(/%20/g, "+");
+      return `${WORKER_BASE}/v1/catalog/${storefront}/search?term=${encodedTerm}&types=albums&extend=editorialArtwork`;
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      els.toastMessage.textContent = msg;
+      els.toast.classList.remove("opacity-0", "translate-y-2");
+      els.toast.classList.add("opacity-100", "translate-y-0");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        els.toast.classList.remove("opacity-100", "translate-y-0");
+        els.toast.classList.add("opacity-0", "translate-y-2");
+      }, 2200);
+    }
+
+    function copyTextToClipboard(text, successMsg = "Copied URL") {
+      const textarea = document.createElement("textarea");
+      textarea.value = text;
+      textarea.style.position = "fixed";
+      textarea.style.left = "-9999px";
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand("copy");
+        showToast(successMsg);
+      } catch (e) {
+        showToast("Copy failed");
+      }
+      document.body.removeChild(textarea);
+    }
+
+    function resolveArtworkUrl(artworkObj) {
+      if (!artworkObj || !artworkObj.url) return "";
+      const w = state.resolutionMode === "max9999" ? 9999 : (artworkObj.width || 3000);
+      const h = state.resolutionMode === "max9999" ? 9999 : (artworkObj.height || 3000);
+      return artworkObj.url.replace("{w}", String(w)).replace("{h}", String(h));
+    }
+
+    async function performLiveSearch(term, storefront) {
+      const url = buildSearchUrl(term, storefront);
+      els.searchSubmitBtn.disabled = true;
+      els.searchBtnText.textContent = "...";
+      els.searchSpinner.classList.remove("hidden");
+      els.statusBanner.classList.add("hidden");
+
+      try {
+        const response = await fetch(url, { headers: { "Accept": "application/json" } });
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        const data = await response.json();
+        processCatalogPayload(data);
+      } catch (err) {
+        els.statusMessage.textContent = `Request failed (${err.message}).`;
+        els.statusBanner.classList.remove("hidden");
+        if (state.albums.length === 0) {
+          processCatalogPayload(SAMPLE_RESPONSE_JSON);
+        }
+      } finally {
+        els.searchSubmitBtn.disabled = false;
+        els.searchBtnText.textContent = "Search";
+        els.searchSpinner.classList.add("hidden");
+      }
+    }
+
+    function processCatalogPayload(json) {
+      const albums = json?.results?.albums?.data || [];
+      state.albums = albums;
+      state.selectedAlbumIndex = 0;
+
+      if (albums.length === 0) {
+        els.albumsStrip.innerHTML = `<span class="text-xs text-zinc-500">No results found.</span>`;
+        els.editorialGallerySection.classList.add("hidden");
+        return;
+      }
+
+      renderAlbumStrip();
+      selectAlbum(0);
+    }
+
+    function renderAlbumStrip() {
+      if (state.albums.length <= 1) {
+        els.albumsStrip.innerHTML = "";
+        els.albumsStrip.classList.add("hidden");
+        return;
+      }
+
+      els.albumsStrip.classList.remove("hidden");
+      els.albumsStrip.innerHTML = state.albums.map((album, idx) => {
+        const attr = album.attributes || {};
+        const thumbUrl = attr.artwork
+          ? attr.artwork.url.replace("{w}", "120").replace("{h}", "120")
+          : "https://placehold.co/120x120/141417/71717a?text=Art";
+        const isSelected = idx === state.selectedAlbumIndex;
+
+        return `
+          <button type="button" onclick="selectAlbum(${idx})"
+            class="flex items-center gap-2.5 p-1.5 pr-3 rounded-xl border text-left shrink-0 transition cursor-pointer ${
+              isSelected
+                ? "bg-white/[0.10] border-apple-pink"
+                : "bg-[#141417] hover:bg-white/[0.06] border-white/[0.08]"
+            }">
+            <img src="${thumbUrl}" alt="" class="w-10 h-10 rounded-lg object-cover bg-zinc-900 shrink-0" />
+            <div class="max-w-[160px] min-w-0">
+              <p class="text-xs font-semibold text-white truncate">${escapeHtml(attr.name || "Untitled")}</p>
+              <p class="text-[11px] text-zinc-400 truncate">${escapeHtml(attr.artistName || "")}</p>
+            </div>
+          </button>
+        `;
+      }).join("");
+    }
+
+    function getNormalizedAssets(album) {
+      const attr = album.attributes || {};
+      const assets = [];
+
+      const editorial = attr.editorialArtwork || {};
+      for (const [key, data] of Object.entries(editorial)) {
+        if (data && data.url) {
+          assets.push({ key, data });
+        }
+      }
+
+      if (attr.artwork && attr.artwork.url) {
+        assets.push({ key: "artwork", data: attr.artwork });
+      }
+
+      return assets;
+    }
+
+    function selectAlbum(index) {
+      state.selectedAlbumIndex = index;
+      renderAlbumStrip();
+
+      const album = state.albums[index];
+      if (!album || !album.attributes) return;
+
+      const attr = album.attributes;
+      els.editorialGallerySection.classList.remove("hidden");
+      els.selectedAlbumTitle.textContent = attr.name || "Untitled";
+      els.selectedAlbumArtist.textContent = attr.artistName || "";
+
+      renderArtworkCards(album);
+    }
+
+    function renderArtworkCards(album) {
+      const assets = getNormalizedAssets(album);
+
+      if (assets.length === 0) {
+        els.artworkCardsGrid.innerHTML = `<p class="text-xs text-zinc-500">No artwork available.</p>`;
+        return;
+      }
+
+      els.artworkCardsGrid.innerHTML = assets.map(asset => {
+        const d = asset.data;
+        const fullUrl = resolveArtworkUrl(d);
+
+        // Balanced preview resolution for fast rendering while preserving exact natural aspect ratio
+        const previewW = Math.min(d.width || 1800, 1800);
+        const previewH = d.width && d.height ? Math.round((previewW / d.width) * d.height) : previewW;
+        const previewUrl = d.url.replace("{w}", String(previewW)).replace("{h}", String(previewH));
+
+        // Wide banners span full width so they sit cleanly across the top at their true ratio
+        const isWide = (d.width || 1) > (d.height || 1) * 1.5;
+
+        return `
+          <article class="rounded-2xl bg-[#141417] border border-white/[0.08] overflow-hidden flex flex-col ${isWide ? "md:col-span-2" : ""}">
+            <!-- Natural Image Fit (Zero Checkers, Zero Extra Padding) -->
+            <div class="w-full overflow-hidden bg-[#0e0e11]">
+              <img
+                src="${previewUrl}"
+                alt="${escapeHtml(asset.key)}"
+                loading="lazy"
+                onclick="openLightbox('${asset.key}')"
+                onerror="this.src='https://placehold.co/800x400/141417/71717a?text=Unavailable'"
+                class="w-full h-auto block cursor-zoom-in hover:opacity-95 transition"
+              />
+            </div>
+
+            <!-- Minimal Footer Bar -->
+            <div class="px-3.5 py-2.5 border-t border-white/[0.07] flex items-center justify-between gap-2 bg-[#141417]">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="font-mono text-xs font-semibold text-white truncate">${escapeHtml(asset.key)}</span>
+                <span class="font-mono text-[11px] text-zinc-400 shrink-0">${d.width}×${d.height}</span>
+              </div>
+
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button type="button"
+                  onclick="copyTextToClipboard('${escapeJsString(fullUrl)}', 'Copied ${asset.key} URL')"
+                  class="px-2.5 py-1.5 rounded-lg bg-white/[0.06] hover:bg-white/[0.12] text-xs font-medium text-zinc-200 transition cursor-pointer">
+                  Copy URL
+                </button>
+                <button type="button"
+                  onclick="downloadArtworkAsset('${asset.key}', this)"
+                  class="px-3 py-1.5 rounded-lg bg-apple-pink hover:bg-apple-pinkHover text-xs font-semibold text-white transition cursor-pointer">
+                  Download
+                </button>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    async function downloadArtworkAsset(assetKey, btnElement = null) {
+      const album = state.albums[state.selectedAlbumIndex];
+      if (!album) return;
+      const asset = getNormalizedAssets(album).find(a => a.key === assetKey);
+      if (!asset) return;
+
+      const url = resolveArtworkUrl(asset.data);
+      const attr = album.attributes || {};
+      const extMatch = url.match(/\.(png|jpg|jpeg|webp)(?:$|\?)/i);
+      const ext = extMatch ? extMatch[1].toLowerCase() : "jpg";
+
+      const safeArtist = (attr.artistName || "Artist").replace(/[\\/:*?"<>|]/g, "").trim();
+      const safeAlbum = (attr.name || "Album").replace(/[\\/:*?"<>|]/g, "").trim();
+      const filename = `${safeArtist} - ${safeAlbum} - ${asset.key}.${ext}`;
+
+      const origText = btnElement ? btnElement.textContent : "";
+      if (btnElement) {
+        btnElement.disabled = true;
+        btnElement.textContent = "...";
+      }
+
+      try {
+        const res = await fetch(url);
+        if (!res.ok) throw new Error("Fetch failed");
+        const blob = await res.blob();
+        const blobUrl = URL.createObjectURL(blob);
+
+        const a = document.createElement("a");
+        a.href = blobUrl;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(blobUrl), 5000);
+        showToast(`Downloaded ${asset.key}`);
+      } catch (err) {
+        window.open(url, "_blank", "noopener,noreferrer");
+      } finally {
+        if (btnElement) {
+          btnElement.disabled = false;
+          btnElement.textContent = origText;
+        }
+      }
+    }
+
+    function openLightbox(assetKey) {
+      const album = state.albums[state.selectedAlbumIndex];
+      if (!album) return;
+      const asset = getNormalizedAssets(album).find(a => a.key === assetKey);
+      if (!asset) return;
+
+      state.lightboxAsset = asset;
+      const fullUrl = resolveArtworkUrl(asset.data);
+      els.lightboxTitle.textContent = asset.key;
+      els.lightboxSubtitle.textContent = `${asset.data.width}×${asset.data.height}`;
+      els.lightboxImage.src = fullUrl;
+      els.lightboxModal.classList.remove("hidden");
+      document.body.style.overflow = "hidden";
+    }
+
+    function closeLightbox() {
+      els.lightboxModal.classList.add("hidden");
+      els.lightboxImage.src = "";
+      document.body.style.overflow = "";
+    }
+
+    function loadSampleFallback() {
+      els.statusBanner.classList.add("hidden");
+      processCatalogPayload(SAMPLE_RESPONSE_JSON);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    function escapeJsString(str) {
+      return String(str).replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+    }
+
+    // Event Listeners
+    els.clearSearchBtn.addEventListener("click", () => {
+      els.searchTermInput.value = "";
+      els.searchTermInput.focus();
+    });
+
+    els.storefrontSelect.addEventListener("change", () => {
+      if (els.storefrontSelect.value === "custom") {
+        els.customStorefrontInput.classList.remove("hidden");
+        els.customStorefrontInput.focus();
+      } else {
+        els.customStorefrontInput.classList.add("hidden");
+      }
+    });
+
+    els.searchForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const term = els.searchTermInput.value.trim();
+      if (!term) return;
+      performLiveSearch(term, getActiveStorefront());
+    });
+
+    document.querySelectorAll(".res-mode-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.resolutionMode = btn.getAttribute("data-res-mode");
+        document.querySelectorAll(".res-mode-btn").forEach(b => {
+          const active = b === btn;
+          b.classList.toggle("bg-white/10", active);
+          b.classList.toggle("text-white", active);
+          b.classList.toggle("text-zinc-400", !active);
+        });
+        if (state.albums[state.selectedAlbumIndex]) {
+          renderArtworkCards(state.albums[state.selectedAlbumIndex]);
+        }
+      });
+    });
+
+    els.downloadAllBtn.addEventListener("click", async () => {
+      const album = state.albums[state.selectedAlbumIndex];
+      if (!album) return;
+      const assets = getNormalizedAssets(album);
+      for (const asset of assets) {
+        await downloadArtworkAsset(asset.key);
+      }
+    });
+
+    // Lightbox events
+    els.closeLightboxBtn.addEventListener("click", closeLightbox);
+    els.lightboxBackdrop.addEventListener("click", (e) => {
+      if (e.target === els.lightboxBackdrop) closeLightbox();
+    });
+    els.lightboxCopyUrlBtn.addEventListener("click", () => {
+      if (state.lightboxAsset) {
+        copyTextToClipboard(resolveArtworkUrl(state.lightboxAsset.data));
+      }
+    });
+    els.lightboxDownloadBtn.addEventListener("click", () => {
+      if (state.lightboxAsset) {
+        downloadArtworkAsset(state.lightboxAsset.key, els.lightboxDownloadBtn);
+      }
+    });
+
+    // Raw JSON modal events
+    document.getElementById("openRawJsonBtn").addEventListener("click", () => els.rawJsonModal.classList.remove("hidden"));
+    document.getElementById("openRawJsonBtnDesktop").addEventListener("click", () => els.rawJsonModal.classList.remove("hidden"));
+    document.getElementById("closeRawJsonBtn").addEventListener("click", () => els.rawJsonModal.classList.add("hidden"));
+    document.getElementById("cancelRawJsonBtn").addEventListener("click", () => els.rawJsonModal.classList.add("hidden"));
+    document.getElementById("parseRawJsonBtn").addEventListener("click", () => {
+      try {
+        const parsed = JSON.parse(els.rawJsonTextarea.value.trim());
+        els.rawJsonModal.classList.add("hidden");
+        els.statusBanner.classList.add("hidden");
+        processCatalogPayload(parsed);
+      } catch (e) {
+        showToast("Invalid JSON");
+      }
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        closeLightbox();
+        els.rawJsonModal.classList.add("hidden");
+      }
+    });
+
+    window.addEventListener("DOMContentLoaded", () => {
+      processCatalogPayload(SAMPLE_RESPONSE_JSON);
+    });
+  </script>
+</body>
+</html>
